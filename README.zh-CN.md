@@ -6,6 +6,8 @@
 > 动态设备注册以及离线/无信号/SIM/PIN/发送失败/通话中断等故障场景。架构说明见
 > [KEARS_MOCK_ARCHITECTURE.md](docs/KEARS_MOCK_ARCHITECTURE.md)，派生项目声明见
 > [DERIVATIVE_NOTICE.md](docs/DERIVATIVE_NOTICE.md)。
+> QDC507 真实硬件 Adapter 桥接骨架已实现，实机验证清单见
+> [QDC507_ADAPTER.md](docs/QDC507_ADAPTER.md)。
 
 <p align="center">
   <img src="Resources/app_icon.png" width="128" height="128" alt="KEARS CellDock 图标">

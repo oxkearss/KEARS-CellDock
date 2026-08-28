@@ -38,6 +38,7 @@ enum KearsLineState: String, Codable, Sendable {
 }
 
 enum KearsSIMState: String, Codable, Sendable {
+    case unknown
     case ready
     case absent
     case pinLocked
@@ -147,6 +148,7 @@ enum KearsModemError: LocalizedError, Equatable {
     case unsupportedFeature
     case profileNotFound
     case simulatedFailure(String)
+    case hardwareFailure(String)
 
     var errorDescription: String? {
         switch self {
@@ -159,6 +161,7 @@ enum KearsModemError: LocalizedError, Equatable {
         case .unsupportedFeature: return "当前模组不支持此功能。"
         case .profileNotFound: return "没有找到要切换的 eSIM Profile。"
         case .simulatedFailure(let message): return message
+        case .hardwareFailure(let message): return message
         }
     }
 }

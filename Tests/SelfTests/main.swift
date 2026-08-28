@@ -34,6 +34,60 @@ do {
         "unsupported system language did not fall back to English"
     )
 
+    let qdcLineID = QDC507AdapterMapper.lineID(locationID: 0x03100000)
+    try expect(
+        qdcLineID == QDC507AdapterMapper.lineID(locationID: 0x03100000) &&
+            qdcLineID != QDC507AdapterMapper.lineID(locationID: 0x03200000),
+        "QDC507 location identity was not stable or unique"
+    )
+    let qdcNativeSnapshot = ModemSnapshot(
+        state: .connected,
+        operatorName: "O2 DE",
+        signalDBm: -95,
+        simState: .ready,
+        simPhoneNumber: "+4915100000001"
+    )
+    let qdcProfile = ESIMProfile(
+        iccid: "8949021012345678901",
+        isdpAid: "A0000005591010FFFFFFFF8900000100",
+        state: 1,
+        class: 0,
+        nickname: "Germany O2",
+        serviceProviderName: "O2 DE",
+        profileName: nil
+    )
+    let qdcEUICC = EUICCSnapshot(cardKind: .eUICC, profiles: [qdcProfile])
+    let qdcLine = QDC507AdapterMapper.lineSnapshot(
+        id: qdcLineID,
+        displayName: "BeeSIM",
+        modem: qdcNativeSnapshot,
+        euicc: qdcEUICC
+    )
+    try expect(
+        qdcLine.state == .ready && qdcLine.carrier == "O2 DE" &&
+            qdcLine.signalBars == 3 && qdcLine.supportsESIM && !qdcLine.isMock,
+        "QDC507 modem snapshot mapping changed"
+    )
+    try expect(
+        QDC507AdapterMapper.simState(.pinRequired) == .pinLocked &&
+            QDC507AdapterMapper.simState(.initializing) == .unknown,
+        "QDC507 SIM state mapping changed"
+    )
+    try expect(
+        QDC507AdapterMapper.callSnapshot(CallSnapshot(phase: .incoming, number: "10086")) ==
+            KearsCallSnapshot(phase: .incoming, number: "10086") &&
+            QDC507AdapterMapper.callSnapshot(CallSnapshot(phase: .active, number: "10010")) ==
+            KearsCallSnapshot(phase: .connected, number: "10010"),
+        "QDC507 call state mapping changed"
+    )
+    try expect(
+        QDC507AdapterMapper.profiles(qdcEUICC).first?.id ==
+            QDC507AdapterMapper.profileID(iccid: qdcProfile.iccid) &&
+            QDC507AdapterMapper.activeProfileID(qdcEUICC) ==
+            QDC507AdapterMapper.profileID(iccid: qdcProfile.iccid),
+        "QDC507 eSIM Profile mapping was not stable"
+    )
+
     let privatePresentation = PrivacyPresentation(
         isEnabled: true,
         aliasSalt: "self-test-salt"

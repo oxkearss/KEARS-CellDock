@@ -10,7 +10,7 @@ SwiftUI pages
        └─ ModemRegistry
             └─ ModemProtocol + KearsModemEvent
                  ├─ MockModem (implemented now)
-                 ├─ QDC507Adapter (future)
+                 ├─ QDC507Adapter (bridge implemented; hardware validation pending)
                  └─ EC20Adapter (future)
 ```
 
@@ -55,6 +55,9 @@ Tests inject a temporary file URL and never use the real application state.
 The `reference` git remote points to `imbbbbb/celldock-for-mac`. Its reversible
 USB mode and recovery work is intentionally kept as reference until real
 hardware is available for validation.
+
+The current QDC507 bridge status and hardware checklist are documented in
+[`QDC507_ADAPTER.md`](QDC507_ADAPTER.md).
 
 ## Licensing
 

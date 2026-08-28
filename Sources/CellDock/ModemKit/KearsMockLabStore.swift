@@ -437,6 +437,7 @@ final class KearsMockLabStore: ObservableObject {
 extension KearsSIMState {
     var displayName: String {
         switch self {
+        case .unknown: return "SIM 状态未知"
         case .ready: return "SIM 就绪"
         case .absent: return "SIM 未插入"
         case .pinLocked: return "SIM PIN 锁定"

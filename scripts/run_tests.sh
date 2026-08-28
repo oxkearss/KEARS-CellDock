@@ -65,6 +65,8 @@ swiftc \
   "$ROOT/Sources/CellDock/NetworkThroughput.swift" \
   "$ROOT/Sources/CellDock/DeletedMessageRegistry.swift" \
   "$ROOT/Sources/CellDock/EUICCModels.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/ModemProtocol.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/QDC507AdapterMapper.swift" \
   "$ROOT/Sources/CellDock/ATResponseParser.swift" \
   "$ROOT/Sources/CellDock/SMSPDUDecoder.swift" \
   "$ROOT/Sources/CellDock/SMSPDUEncoder.swift" \
@@ -78,6 +80,7 @@ swiftc \
   "$ROOT/Sources/CellDock/VoWiFiUpstreamProxyModels.swift" \
   "$ROOT/Sources/CellDock/VerificationMessageAutoDelete.swift" \
   "$ROOT/Tests/SelfTests/main.swift" \
+  -framework Combine \
   -o "$ROOT/.build/self-tests/CellDockSelfTests"
 
 "$ROOT/.build/self-tests/CellDockSelfTests"

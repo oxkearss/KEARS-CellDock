@@ -185,6 +185,7 @@ final class MockModem: ObservableObject, Identifiable, ModemProtocol {
         guard snapshot.state == .ready else { throw KearsModemError.lineUnavailable }
         guard snapshot.signalBars > 0 else { throw KearsModemError.noSignal }
         switch simState {
+        case .unknown: throw KearsModemError.simUnavailable
         case .ready: break
         case .absent: throw KearsModemError.simUnavailable
         case .pinLocked: throw KearsModemError.simPINLocked
