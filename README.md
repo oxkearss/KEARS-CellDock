@@ -3,7 +3,9 @@
 > **KEARS development branch:** the app now opens a hardware-independent mock
 > workbench with BeeSIM/DJI, China Unicom/EC20, and China Telecom/EC20 lines;
 > Phone, Messages, Recordings, Lines, and Settings pages; and simulated BeeSIM
-> Profile switching. See [the mock architecture](docs/KEARS_MOCK_ARCHITECTURE.md)
+> Profile switching. Mock state is persistent and now includes a unified modem
+> event stream, dynamic adapter registry, and failure scenarios. See
+> [the mock architecture](docs/KEARS_MOCK_ARCHITECTURE.md)
 > and [the derivative notice](docs/DERIVATIVE_NOTICE.md).
 
 <p align="center">

@@ -106,9 +106,9 @@ private struct KearsLinePicker: View {
 
     var body: some View {
         Picker("使用线路", selection: $store.selectedLineID) {
-            ForEach(store.modems) { modem in
-                Text("\(modem.snapshot.displayName) · \(modem.snapshot.family.rawValue)")
-                    .tag(modem.id)
+            ForEach(store.lines) { line in
+                Text("\(line.displayName) · \(line.family.rawValue)")
+                    .tag(line.id)
             }
         }
         .pickerStyle(.menu)
@@ -126,17 +126,17 @@ private struct KearsPhonePage: View {
                 KearsPageHeader(title: "电话", subtitle: "模拟拨号、来电、接听与挂断流程。")
                 KearsLinePicker(store: store)
 
-                if let modem = store.activeCallModem, let activeNumber = modem.activeCallNumber {
+                if let activeCall = store.activeCall, let activeNumber = activeCall.call.number {
                     VStack(spacing: 16) {
-                        Image(systemName: modem.isIncomingCall ? "phone.arrow.down.left.fill" : "phone.fill")
+                        Image(systemName: activeCall.call.phase == .incoming ? "phone.arrow.down.left.fill" : "phone.fill")
                             .font(.system(size: 34))
                             .foregroundStyle(.green)
-                        Text(modem.isIncomingCall ? "模拟来电" : "模拟通话中")
+                        Text(activeCall.call.phase == .incoming ? "模拟来电" : "模拟通话中")
                             .font(.headline)
                         Text(activeNumber).font(.title2.monospacedDigit())
-                        Text(store.lineName(for: modem.id)).foregroundStyle(.secondary)
+                        Text(store.lineName(for: activeCall.lineID)).foregroundStyle(.secondary)
                         HStack {
-                            if modem.isIncomingCall {
+                            if activeCall.call.phase == .incoming {
                                 Button("接听") { Task { await store.answerCall() } }
                                     .buttonStyle(.borderedProminent)
                             }
@@ -298,50 +298,78 @@ private struct KearsLinesPage: View {
             VStack(alignment: .leading, spacing: 22) {
                 KearsPageHeader(title: "线路", subtitle: "预置 BeeSIM / DJI、联通 / EC20、电信 / EC20 三条线路。")
                 HStack(alignment: .top, spacing: 14) {
-                    ForEach(store.modems) { modem in
+                    ForEach(store.lines) { line in
                         Button {
-                            store.selectLine(modem.id)
+                            store.selectLine(line.id)
                         } label: {
-                            KearsLineCard(modem: modem, isSelected: store.selectedLineID == modem.id)
+                            KearsLineCard(line: line, isSelected: store.selectedLineID == line.id)
                         }
                         .buttonStyle(.plain)
                     }
                 }
 
-                let modem = store.selectedModem
+                let line = store.selectedLine
                 VStack(alignment: .leading, spacing: 14) {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
-                            Text(modem.snapshot.displayName).font(.title2.bold())
-                            Text("\(modem.snapshot.family.rawValue) Adapter 占位")
+                            Text(line.displayName).font(.title2.bold())
+                            Text("\(line.family.rawValue) Adapter 占位")
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Text(modem.snapshot.isMock ? "MOCK" : "HARDWARE")
+                        Text(line.isMock ? "MOCK" : "HARDWARE")
                             .font(.caption.monospaced().weight(.bold))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 4)
                             .background(.orange.opacity(0.16), in: Capsule())
                     }
 
-                    LabeledContent("号码", value: modem.snapshot.phoneNumber)
-                    LabeledContent("运营商", value: modem.snapshot.carrier)
-                    LabeledContent("模组", value: modem.snapshot.family.rawValue)
-                    LabeledContent("状态", value: modem.snapshot.state.displayName)
+                    LabeledContent("号码", value: line.phoneNumber)
+                    LabeledContent("运营商", value: line.carrier)
+                    LabeledContent("模组", value: line.family.rawValue)
+                    LabeledContent("SIM", value: store.selectedSIMState.displayName)
+                    LabeledContent("状态", value: line.state.displayName)
                 }
                 .padding(20)
                 .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
 
-                if modem.snapshot.supportsESIM {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("故障模拟").font(.title3.bold())
+                    Picker(
+                        "场景",
+                        selection: Binding(
+                            get: { store.selectedFailureScenario },
+                            set: { store.setFailureScenario($0) }
+                        )
+                    ) {
+                        ForEach(KearsMockFailureScenario.allCases) { scenario in
+                            Text(scenario.displayName).tag(scenario)
+                        }
+                    }
+                    .pickerStyle(.menu)
+                    Text(store.selectedFailureScenario.detail)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    if line.state == .offline {
+                        Button("模拟重新连接", systemImage: "arrow.clockwise") {
+                            Task { await store.reconnectSelectedLine() }
+                        }
+                        .buttonStyle(.borderedProminent)
+                    }
+                }
+                .padding(20)
+                .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
+
+                if line.supportsESIM {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("BeeSIM Profiles").font(.title3.bold())
                         Text("切换过程完全由 MockModem 模拟，不发送 APDU 或 AT 指令。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
-                        ForEach(modem.profiles) { profile in
+                        ForEach(store.selectedProfiles) { profile in
                             HStack {
-                                Image(systemName: modem.activeProfileID == profile.id ? "checkmark.circle.fill" : "circle")
-                                    .foregroundStyle(modem.activeProfileID == profile.id ? .green : .secondary)
+                                Image(systemName: store.selectedActiveProfileID == profile.id ? "checkmark.circle.fill" : "circle")
+                                    .foregroundStyle(store.selectedActiveProfileID == profile.id ? .green : .secondary)
                                 VStack(alignment: .leading) {
                                     Text(profile.name).font(.headline)
                                     Text("\(profile.carrier) · \(profile.countryCode)")
@@ -349,10 +377,10 @@ private struct KearsLinesPage: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Button(modem.activeProfileID == profile.id ? "当前" : "模拟切换") {
+                                Button(store.selectedActiveProfileID == profile.id ? "当前" : "模拟切换") {
                                     Task { await store.activateProfile(profile.id) }
                                 }
-                                .disabled(modem.activeProfileID == profile.id || modem.snapshot.state == .switchingProfile)
+                                .disabled(store.selectedActiveProfileID == profile.id || line.state == .switchingProfile)
                             }
                             .padding(12)
                             .background(.background, in: RoundedRectangle(cornerRadius: 10))
@@ -368,31 +396,31 @@ private struct KearsLinesPage: View {
 }
 
 private struct KearsLineCard: View {
-    @ObservedObject var modem: MockModem
+    let line: KearsLineSnapshot
     let isSelected: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Image(systemName: modem.snapshot.family == .qdc507 ? "antenna.radiowaves.left.and.right" : "simcard")
+                Image(systemName: line.family == .qdc507 ? "antenna.radiowaves.left.and.right" : "simcard")
                     .font(.title2)
                 Spacer()
                 Circle()
-                    .fill(modem.snapshot.state == .ready ? .green : .orange)
+                    .fill(line.state == .ready ? .green : .orange)
                     .frame(width: 9, height: 9)
             }
-            Text(modem.snapshot.displayName).font(.headline)
-            Text(modem.snapshot.subtitle)
+            Text(line.displayName).font(.headline)
+            Text(line.subtitle)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
             HStack(spacing: 3) {
                 ForEach(1...4, id: \.self) { bar in
                     RoundedRectangle(cornerRadius: 1)
-                        .fill(bar <= modem.snapshot.signalBars ? Color.accentColor : Color.secondary.opacity(0.2))
+                        .fill(bar <= line.signalBars ? Color.accentColor : Color.secondary.opacity(0.2))
                         .frame(width: 4, height: CGFloat(5 + bar * 3))
                 }
-                Text(modem.snapshot.state.displayName)
+                Text(line.state.displayName)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
@@ -415,7 +443,12 @@ struct KearsSettingsPage: View {
                     VStack(alignment: .leading, spacing: 14) {
                         Toggle("通话结束后生成模拟录音记录", isOn: $store.automaticallyRecordCalls)
                         LabeledContent("硬件访问", value: "不需要")
-                        LabeledContent("预置线路", value: "3")
+                        LabeledContent("已注册线路", value: "\(store.lines.count)")
+                        LabeledContent("状态保存", value: "已启用")
+                        Text(store.persistenceFilePath)
+                            .font(.caption.monospaced())
+                            .foregroundStyle(.secondary)
+                            .textSelection(.enabled)
                         Button("重置全部模拟数据", role: .destructive) { store.reset() }
                     }
                     .padding(8)

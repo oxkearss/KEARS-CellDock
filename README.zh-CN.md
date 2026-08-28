@@ -2,7 +2,8 @@
 
 > **KEARS 开发分支：** 当前默认打开无需真实硬件的 Mock 工作台，预置 BeeSIM/DJI、
 > 联通/EC20、电信/EC20 三条线路，并提供电话、短信、录音、线路、设置五个页面及
-> BeeSIM Profile 模拟切换。架构说明见
+> BeeSIM Profile 模拟切换。Mock 数据现在支持本地持久化、统一 Modem 事件流、
+> 动态设备注册以及离线/无信号/SIM/PIN/发送失败/通话中断等故障场景。架构说明见
 > [KEARS_MOCK_ARCHITECTURE.md](docs/KEARS_MOCK_ARCHITECTURE.md)，派生项目声明见
 > [DERIVATIVE_NOTICE.md](docs/DERIVATIVE_NOTICE.md)。
 

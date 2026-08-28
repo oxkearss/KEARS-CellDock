@@ -19,6 +19,8 @@ swiftc \
   -swift-version 5 \
   "$ROOT/Sources/CellDock/ModemKit/ModemProtocol.swift" \
   "$ROOT/Sources/CellDock/ModemKit/MockModem.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/ModemRegistry.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/KearsMockPersistence.swift" \
   "$ROOT/Sources/CellDock/ModemKit/KearsMockLabStore.swift" \
   "$ROOT/Tests/KearsMockSelfTests/main.swift" \
   -framework Combine \

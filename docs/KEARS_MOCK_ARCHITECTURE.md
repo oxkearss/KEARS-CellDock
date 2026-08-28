@@ -6,10 +6,12 @@ and EC20 devices arrive.
 ```text
 SwiftUI pages
   └─ KearsMockLabStore
-       └─ ModemProtocol
-            ├─ MockModem (implemented now)
-            ├─ QDC507Adapter (future)
-            └─ EC20Adapter (future)
+       ├─ KearsMockPersistenceStore
+       └─ ModemRegistry
+            └─ ModemProtocol + KearsModemEvent
+                 ├─ MockModem (implemented now)
+                 ├─ QDC507Adapter (future)
+                 └─ EC20Adapter (future)
 ```
 
 ## Included now
@@ -19,6 +21,12 @@ SwiftUI pages
   Telecom/EC20.
 - Simulated outgoing calls, incoming calls, SMS send/receive, call metadata,
   recording metadata, signal state, and BeeSIM Profile switching.
+- A protocol-based registry that can add, remove, and replace modem adapters
+  while forwarding every adapter event through one stream.
+- Persistent messages, calls, recording metadata, selected line, automatic
+  recording preference, active BeeSIM Profile, and per-line failure scenario.
+- Failure simulations for unplug/offline, no signal, missing SIM, PIN lock,
+  SMS failure, Profile failure, and unexpected call drop.
 - No AT command, APDU, serial port, USB audio, or physical modem is required by
   the KEARS workbench.
 - The Mock workbench is the default launch UI. The upstream hardware services
@@ -28,9 +36,21 @@ SwiftUI pages
 ## Hardware adapter boundary
 
 A hardware adapter implements `ModemProtocol` and publishes the same
-`KearsLineSnapshot` used by `MockModem`. The QDC507 adapter can wrap the existing
-CellDock services. The EC20 adapter should keep port discovery, AT commands, and
-UAC setup inside the adapter rather than in views or the lab store.
+`KearsLineSnapshot` and `KearsModemEvent` values used by `MockModem`. The QDC507
+adapter can wrap the existing CellDock services. The EC20 adapter should keep
+port discovery, AT commands, and UAC setup inside the adapter rather than in
+views or the lab store.
+
+## Persistence
+
+The default Mock state file is stored at:
+
+```text
+~/Library/Application Support/KEARS CellDock/mock-lab-state.json
+```
+
+Tests inject a temporary file URL and never use the real application state.
+"Reset all mock data" recreates defaults and rewrites this file.
 
 The `reference` git remote points to `imbbbbb/celldock-for-mac`. Its reversible
 USB mode and recovery work is intentionally kept as reference until real
