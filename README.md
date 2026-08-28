@@ -9,6 +9,8 @@
 > and [the derivative notice](docs/DERIVATIVE_NOTICE.md).
 > The QDC507 hardware adapter bridge is implemented and awaiting device validation;
 > see [the QDC507 checklist](docs/QDC507_ADAPTER.md).
+> The EC20 parser/adapter core and guarded hardware-lab preview are also ready;
+> see [the EC20 checklist](docs/EC20_ADAPTER.md).
 
 <p align="center">
   <img src="Resources/app_icon.png" width="128" height="128" alt="KEARS CellDock icon">

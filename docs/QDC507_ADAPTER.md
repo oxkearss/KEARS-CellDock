@@ -1,8 +1,9 @@
 # QDC507 Adapter status
 
 `QDC507Adapter` is the first real-hardware implementation of `ModemProtocol`.
-It compiles and is connected to the existing CellDock services, but remains
-disabled by the Mock workbench until hardware validation begins.
+It compiles and is connected to the existing CellDock services. The optional
+hardware-lab preview can register it offline, but only a separate manual action
+starts the hardware service.
 
 ## Implemented bridge
 
@@ -29,6 +30,7 @@ service callbacks. Do not pass the `ModemService` instance already owned by
 5. Verify dial, incoming call, answer, local/remote hang-up, and failure reasons.
 6. Verify USB Audio/UAC routing, microphone permission, and real recording.
 7. Verify eUICC detection, stable ICCID mapping, and Profile activation timeout.
-8. Only after those checks, expose a UI switch from Mock adapters to hardware adapters.
+8. After those checks, promote the current guarded hardware-lab preview into a
+   supported device selector.
 
 No USB mode write or firmware-changing command was added by this adapter skeleton.

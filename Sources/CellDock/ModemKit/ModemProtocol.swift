@@ -29,6 +29,18 @@ enum KearsModemFamily: String, Codable, CaseIterable, Sendable {
     case ec20 = "EC20"
 }
 
+enum KearsWorkbenchMode: String, Sendable {
+    case mock
+    case hardwareLab
+
+    var displayName: String {
+        switch self {
+        case .mock: return "Mock 开发模式"
+        case .hardwareLab: return "硬件适配预览"
+        }
+    }
+}
+
 enum KearsLineState: String, Codable, Sendable {
     case offline
     case connecting

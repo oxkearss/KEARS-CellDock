@@ -46,7 +46,10 @@ struct KearsWorkbenchView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("KEARS CellDock")
                         .font(.title2.bold())
-                    Label("Mock 开发模式", systemImage: "hammer.fill")
+                    Label(
+                        store.runtimeMode.displayName,
+                        systemImage: store.runtimeMode == .mock ? "hammer.fill" : "wrench.and.screwdriver.fill"
+                    )
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -70,7 +73,7 @@ struct KearsWorkbenchView: View {
                     Text(store.activityMessage)
                         .lineLimit(1)
                     Spacer()
-                    Text("NO HARDWARE")
+                    Text(store.runtimeMode == .mock ? "NO HARDWARE" : "HARDWARE LAB · MANUAL CONNECT")
                         .font(.caption2.monospaced().weight(.semibold))
                         .foregroundStyle(.secondary)
                 }
@@ -123,7 +126,12 @@ private struct KearsPhonePage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
-                KearsPageHeader(title: "电话", subtitle: "模拟拨号、来电、接听与挂断流程。")
+                KearsPageHeader(
+                    title: "电话",
+                    subtitle: store.runtimeMode == .mock
+                        ? "模拟拨号、来电、接听与挂断流程。"
+                        : "硬件适配预览；只有手动连接线路后才会发送通话指令。"
+                )
                 KearsLinePicker(store: store)
 
                 if let activeCall = store.activeCall, let activeNumber = activeCall.call.number {
@@ -154,7 +162,7 @@ private struct KearsPhonePage: View {
                             .textFieldStyle(.roundedBorder)
                             .font(.title2.monospacedDigit())
                         HStack {
-                            Button("模拟拨号", systemImage: "phone.fill") {
+                            Button(store.selectedLine.isMock ? "模拟拨号" : "拨号", systemImage: "phone.fill") {
                                 Task { await store.dial(number) }
                             }
                             .buttonStyle(.borderedProminent)
@@ -162,6 +170,7 @@ private struct KearsPhonePage: View {
                                 store.simulateIncomingCall()
                             }
                             .buttonStyle(.bordered)
+                            .disabled(!store.selectedLine.isMock)
                         }
                     }
                     .padding(22)
@@ -200,7 +209,12 @@ private struct KearsMessagesPage: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            KearsPageHeader(title: "短信", subtitle: "在任意 Mock 线路上模拟收发短信与验证码。")
+            KearsPageHeader(
+                title: "短信",
+                subtitle: store.runtimeMode == .mock
+                    ? "在任意 Mock 线路上模拟收发短信与验证码。"
+                    : "硬件适配预览；只有手动连接线路后才会发送短信。"
+            )
             KearsLinePicker(store: store)
             HStack(alignment: .top, spacing: 18) {
                 VStack(alignment: .leading, spacing: 12) {
@@ -213,13 +227,14 @@ private struct KearsMessagesPage: View {
                         .background(.background, in: RoundedRectangle(cornerRadius: 8))
                         .overlay(RoundedRectangle(cornerRadius: 8).stroke(.separator))
                     HStack {
-                        Button("模拟发送", systemImage: "paperplane.fill") {
+                        Button(store.selectedLine.isMock ? "模拟发送" : "发送", systemImage: "paperplane.fill") {
                             Task { await store.sendMessage(to: recipient, body: messageBody) }
                         }
                         .buttonStyle(.borderedProminent)
                         Button("注入收件", systemImage: "tray.and.arrow.down") {
                             store.simulateIncomingMessage()
                         }
+                        .disabled(!store.selectedLine.isMock)
                     }
                 }
                 .frame(width: 300)
@@ -296,7 +311,12 @@ private struct KearsLinesPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                KearsPageHeader(title: "线路", subtitle: "预置 BeeSIM / DJI、联通 / EC20、电信 / EC20 三条线路。")
+                KearsPageHeader(
+                    title: "线路",
+                    subtitle: store.runtimeMode == .mock
+                        ? "预置 BeeSIM / DJI、联通 / EC20、电信 / EC20 三条线路。"
+                        : "三个硬件 Adapter 已载入，但不会自动连接真实设备。"
+                )
                 HStack(alignment: .top, spacing: 14) {
                     ForEach(store.lines) { line in
                         Button {
@@ -313,7 +333,7 @@ private struct KearsLinesPage: View {
                     HStack {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(line.displayName).font(.title2.bold())
-                            Text("\(line.family.rawValue) Adapter 占位")
+                            Text(line.isMock ? "\(line.family.rawValue) Mock Adapter" : "\(line.family.rawValue) Hardware Adapter")
                                 .foregroundStyle(.secondary)
                         }
                         Spacer()
@@ -333,37 +353,54 @@ private struct KearsLinesPage: View {
                 .padding(20)
                 .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("故障模拟").font(.title3.bold())
-                    Picker(
-                        "场景",
-                        selection: Binding(
-                            get: { store.selectedFailureScenario },
-                            set: { store.setFailureScenario($0) }
-                        )
-                    ) {
-                        ForEach(KearsMockFailureScenario.allCases) { scenario in
-                            Text(scenario.displayName).tag(scenario)
+                if line.isMock {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("故障模拟").font(.title3.bold())
+                        Picker(
+                            "场景",
+                            selection: Binding(
+                                get: { store.selectedFailureScenario },
+                                set: { store.setFailureScenario($0) }
+                            )
+                        ) {
+                            ForEach(KearsMockFailureScenario.allCases) { scenario in
+                                Text(scenario.displayName).tag(scenario)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                        Text(store.selectedFailureScenario.detail)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        if line.state == .offline {
+                            Button("模拟重新连接", systemImage: "arrow.clockwise") {
+                                Task { await store.reconnectSelectedLine() }
+                            }
+                            .buttonStyle(.borderedProminent)
                         }
                     }
-                    .pickerStyle(.menu)
-                    Text(store.selectedFailureScenario.detail)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    if line.state == .offline {
-                        Button("模拟重新连接", systemImage: "arrow.clockwise") {
+                    .padding(20)
+                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("手动硬件连接").font(.title3.bold())
+                        Text("仅点击下面按钮时才尝试连接。EC20 当前未配置串口，因此会安全地保持离线。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Button("尝试连接所选设备", systemImage: "cable.connector") {
                             Task { await store.reconnectSelectedLine() }
                         }
                         .buttonStyle(.borderedProminent)
                     }
+                    .padding(20)
+                    .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
                 }
-                .padding(20)
-                .background(.quaternary.opacity(0.45), in: RoundedRectangle(cornerRadius: 16))
 
                 if line.supportsESIM {
                     VStack(alignment: .leading, spacing: 12) {
                         Text("BeeSIM Profiles").font(.title3.bold())
-                        Text("切换过程完全由 MockModem 模拟，不发送 APDU 或 AT 指令。")
+                        Text(line.isMock
+                            ? "切换过程完全由 MockModem 模拟，不发送 APDU 或 AT 指令。"
+                            : "真实 Profile 切换只会在手动连接 QDC507 后执行。")
                             .font(.caption)
                             .foregroundStyle(.secondary)
                         ForEach(store.selectedProfiles) { profile in
@@ -377,7 +414,7 @@ private struct KearsLinesPage: View {
                                         .foregroundStyle(.secondary)
                                 }
                                 Spacer()
-                                Button(store.selectedActiveProfileID == profile.id ? "当前" : "模拟切换") {
+                                Button(store.selectedActiveProfileID == profile.id ? "当前" : (line.isMock ? "模拟切换" : "切换")) {
                                     Task { await store.activateProfile(profile.id) }
                                 }
                                 .disabled(store.selectedActiveProfileID == profile.id || line.state == .switchingProfile)
@@ -438,11 +475,33 @@ struct KearsSettingsPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                KearsPageHeader(title: "设置", subtitle: "Mock 阶段的开发开关与项目来源信息。")
+                KearsPageHeader(title: "设置", subtitle: "开发模式、安全开关与项目来源信息。")
+                GroupBox("运行模式") {
+                    VStack(alignment: .leading, spacing: 12) {
+                        LabeledContent("当前模式", value: store.runtimeMode.displayName)
+                        if store.runtimeMode == .mock {
+                            Text("硬件适配预览只加载三个离线 Adapter，不扫描 USB、不打开串口，也不发送 AT/APDU 指令。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Button("进入硬件适配预览", systemImage: "wrench.and.screwdriver") {
+                                store.enterHardwareLabPreview()
+                            }
+                        } else {
+                            Text("所有真实连接都必须在线路页面手动触发。返回 Mock 时会先断开已连接的 Adapter。")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                            Button("安全返回 Mock 模式", systemImage: "arrow.uturn.backward") {
+                                Task { await store.returnToMockWorkbench() }
+                            }
+                        }
+                    }
+                    .padding(8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
                 GroupBox("模拟行为") {
                     VStack(alignment: .leading, spacing: 14) {
                         Toggle("通话结束后生成模拟录音记录", isOn: $store.automaticallyRecordCalls)
-                        LabeledContent("硬件访问", value: "不需要")
+                        LabeledContent("硬件访问", value: store.runtimeMode == .mock ? "不需要" : "仅手动连接")
                         LabeledContent("已注册线路", value: "\(store.lines.count)")
                         LabeledContent("状态保存", value: "已启用")
                         Text(store.persistenceFilePath)
@@ -450,6 +509,7 @@ struct KearsSettingsPage: View {
                             .foregroundStyle(.secondary)
                             .textSelection(.enabled)
                         Button("重置全部模拟数据", role: .destructive) { store.reset() }
+                            .disabled(store.runtimeMode != .mock)
                     }
                     .padding(8)
                     .frame(maxWidth: .infinity, alignment: .leading)

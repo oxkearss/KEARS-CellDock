@@ -11,7 +11,7 @@ SwiftUI pages
             └─ ModemProtocol + KearsModemEvent
                  ├─ MockModem (implemented now)
                  ├─ QDC507Adapter (bridge implemented; hardware validation pending)
-                 └─ EC20Adapter (future)
+                 └─ EC20Adapter (core implemented; serial transport pending)
 ```
 
 ## Included now
@@ -43,6 +43,10 @@ views or the lab store.
 
 ## Persistence
 
+The Settings page also has a non-persistent hardware-lab preview. It swaps in
+one disconnected QDC507 adapter and two disconnected EC20 adapters without
+scanning or opening hardware. Connections remain explicit manual actions.
+
 The default Mock state file is stored at:
 
 ```text
@@ -58,6 +62,9 @@ hardware is available for validation.
 
 The current QDC507 bridge status and hardware checklist are documented in
 [`QDC507_ADAPTER.md`](QDC507_ADAPTER.md).
+
+The EC20 parser, adapter boundary, safe preview behavior, and remaining serial
+work are documented in [`EC20_ADAPTER.md`](EC20_ADAPTER.md).
 
 ## Licensing
 

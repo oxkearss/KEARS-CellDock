@@ -8,6 +8,8 @@
 > [DERIVATIVE_NOTICE.md](docs/DERIVATIVE_NOTICE.md)。
 > QDC507 真实硬件 Adapter 桥接骨架已实现，实机验证清单见
 > [QDC507_ADAPTER.md](docs/QDC507_ADAPTER.md)。
+> EC20 状态解析、Adapter 核心与安全硬件预览入口也已实现，后续清单见
+> [EC20_ADAPTER.md](docs/EC20_ADAPTER.md)。
 
 <p align="center">
   <img src="Resources/app_icon.png" width="128" height="128" alt="KEARS CellDock 图标">

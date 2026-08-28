@@ -48,6 +48,7 @@ final class KearsMockLabStore: ObservableObject {
         didSet { persistIfReady() }
     }
     @Published var activityMessage: String
+    @Published var runtimeMode: KearsWorkbenchMode = .mock
 
     private let persistenceStore: KearsMockPersistenceStore?
     private var subscriptions: Set<AnyCancellable> = []
@@ -239,7 +240,11 @@ final class KearsMockLabStore: ObservableObject {
     func reconnectSelectedLine() async {
         guard let adapter = registry.adapter(id: selectedLineID) else { return }
         await adapter.connect()
-        activityMessage = "\(adapter.snapshot.displayName) 已模拟重新连接。"
+        if adapter.snapshot.isMock {
+            activityMessage = "\(adapter.snapshot.displayName) 已模拟重新连接。"
+        } else if adapter.snapshot.state == .ready {
+            activityMessage = "\(adapter.snapshot.displayName) 已连接。"
+        }
     }
 
     func reset() {
@@ -291,7 +296,9 @@ final class KearsMockLabStore: ObservableObject {
                 ),
                 at: 0
             )
-            activityMessage = "已通过 \(lineName(for: event.lineID)) 模拟拨号。"
+            activityMessage = isMockLine(event.lineID)
+                ? "已通过 \(lineName(for: event.lineID)) 模拟拨号。"
+                : "已通过 \(lineName(for: event.lineID)) 拨号。"
         case .incomingCall(let number, let date):
             calls.insert(
                 KearsMockCallRecord(
@@ -305,9 +312,11 @@ final class KearsMockLabStore: ObservableObject {
                 ),
                 at: 0
             )
-            activityMessage = "\(lineName(for: event.lineID)) 收到一通模拟来电。"
+            activityMessage = isMockLine(event.lineID)
+                ? "\(lineName(for: event.lineID)) 收到一通模拟来电。"
+                : "\(lineName(for: event.lineID)) 收到来电。"
         case .callConnected:
-            activityMessage = "模拟通话已接通。"
+            activityMessage = isMockLine(event.lineID) ? "模拟通话已接通。" : "通话已接通。"
         case .callEnded(let number, let date, let unexpectedly):
             finishCall(
                 lineID: event.lineID,
@@ -327,7 +336,9 @@ final class KearsMockLabStore: ObservableObject {
                 ),
                 at: 0
             )
-            activityMessage = "短信已由 \(lineName(for: event.lineID)) 模拟发送。"
+            activityMessage = isMockLine(event.lineID)
+                ? "短信已由 \(lineName(for: event.lineID)) 模拟发送。"
+                : "短信已由 \(lineName(for: event.lineID)) 发送。"
         case .smsReceived(let number, let body, let date):
             messages.insert(
                 KearsMockMessage(
@@ -340,10 +351,12 @@ final class KearsMockLabStore: ObservableObject {
                 ),
                 at: 0
             )
-            activityMessage = "已注入一条模拟短信。"
+            activityMessage = isMockLine(event.lineID) ? "已注入一条模拟短信。" : "收到一条短信。"
         case .profileChanged:
             let carrier = lines.first(where: { $0.id == event.lineID })?.carrier ?? "新运营商"
-            activityMessage = "BeeSIM Profile 已模拟切换为 \(carrier)。"
+            activityMessage = isMockLine(event.lineID)
+                ? "BeeSIM Profile 已模拟切换为 \(carrier)。"
+                : "BeeSIM Profile 已切换为 \(carrier)。"
         case .operationFailed(let message):
             activityMessage = message
         }
@@ -360,7 +373,7 @@ final class KearsMockLabStore: ObservableObject {
             let startedAt = calls[index].startedAt
             calls[index].endedAt = endedAt
             calls[index].endedUnexpectedly = unexpectedly
-            if automaticallyRecordCalls {
+            if automaticallyRecordCalls, isMockLine(lineID) {
                 recordings.insert(
                     KearsMockRecording(
                         id: UUID(),
@@ -374,12 +387,16 @@ final class KearsMockLabStore: ObservableObject {
             }
         }
         if unexpectedly {
-            activityMessage = "模拟通话已异常中断。"
+            activityMessage = isMockLine(lineID) ? "模拟通话已异常中断。" : "通话已异常中断。"
         } else {
-            activityMessage = automaticallyRecordCalls
+            activityMessage = automaticallyRecordCalls && isMockLine(lineID)
                 ? "模拟通话已结束，并生成一条录音记录。"
-                : "模拟通话已结束。"
+                : (isMockLine(lineID) ? "模拟通话已结束。" : "通话已结束。")
         }
+    }
+
+    private func isMockLine(_ id: UUID) -> Bool {
+        lines.first(where: { $0.id == id })?.isMock ?? false
     }
 
     private func persistIfReady() {
