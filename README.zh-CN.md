@@ -1,10 +1,16 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+> **KEARS 开发分支：** 当前默认打开无需真实硬件的 Mock 工作台，预置 BeeSIM/DJI、
+> 联通/EC20、电信/EC20 三条线路，并提供电话、短信、录音、线路、设置五个页面及
+> BeeSIM Profile 模拟切换。架构说明见
+> [KEARS_MOCK_ARCHITECTURE.md](docs/KEARS_MOCK_ARCHITECTURE.md)，派生项目声明见
+> [DERIVATIVE_NOTICE.md](docs/DERIVATIVE_NOTICE.md)。
+
 <p align="center">
-  <img src="Resources/app_icon.png" width="128" height="128" alt="CellDock 图标">
+  <img src="Resources/app_icon.png" width="128" height="128" alt="KEARS CellDock 图标">
 </p>
 
-<h1 align="center">CellDock</h1>
+<h1 align="center">KEARS CellDock</h1>
 
 <p align="center">
   在 Mac 上使用蜂窝网络、短信和电话。

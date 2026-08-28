@@ -14,6 +14,18 @@ for language in zh-Hans en ja fr; do
 done
 "$ROOT/scripts/check_localizations.py"
 
+swiftc \
+  -parse-as-library \
+  -swift-version 5 \
+  "$ROOT/Sources/CellDock/ModemKit/ModemProtocol.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/MockModem.swift" \
+  "$ROOT/Sources/CellDock/ModemKit/KearsMockLabStore.swift" \
+  "$ROOT/Tests/KearsMockSelfTests/main.swift" \
+  -framework Combine \
+  -o "$ROOT/.build/self-tests/KearsMockSelfTests"
+
+"$ROOT/.build/self-tests/KearsMockSelfTests"
+
 xcrun swift "$ROOT/scripts/build_module_voice_payload.swift" \
   "$ROOT/Resources/ModuleVoice" \
   "$ROOT/.build/self-tests/ModuleVoice.payload" >/dev/null

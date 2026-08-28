@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>zh-Hans</string>
 	<key>CFBundleDisplayName</key>
-	<string>CellDock</string>
+	<string>KEARS CellDock</string>
 	<key>CFBundleExecutable</key>
 	<string>CellDock</string>
 	<key>CFBundleIconFile</key>
@@ -22,7 +22,7 @@
 		<string>fr</string>
 	</array>
 	<key>CFBundleName</key>
-	<string>CellDock</string>
+	<string>KEARS CellDock</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

@@ -6,31 +6,31 @@ import SwiftUI
 struct CellDockApp: App {
     @NSApplicationDelegateAdaptor(AppTerminationDelegate.self) private var appDelegate
     @StateObject private var appState: AppState
+    @StateObject private var mockLab: KearsMockLabStore
 
     init() {
         ModuleMaintenanceCLI.runIfRequested()
         AppIdentityMigration.migratePreferencesIfNeeded()
         let state = AppState()
         _appState = StateObject(wrappedValue: state)
-        state.start()
-        appDelegate.configure(appState: state)
+        _mockLab = StateObject(wrappedValue: KearsMockLabStore())
+        if !KearsDevelopmentMode.usesMockWorkbench {
+            state.start()
+            appDelegate.configure(appState: state)
+        }
     }
 
     var body: some Scene {
-        Settings {
-            Color.clear
-                .frame(width: 1, height: 1)
-                .onAppear {
-                    appState.showPhoneWindow(section: .settings)
-                    DispatchQueue.main.async {
-                        SettingsSceneWindowRegistry.shared.orderOut()
-                    }
-                }
-                .background(SettingsSceneWindowReader())
+        WindowGroup("KEARS CellDock", id: "kears-workbench") {
+            KearsWorkbenchView(store: mockLab)
                 .cellDockLanguageEnvironment()
         }
-        .commands {
-            CellDockCommands(appState: appState)
+        .defaultSize(width: 980, height: 680)
+
+        Settings {
+            KearsSettingsPage(store: mockLab)
+                .frame(width: 620, height: 460)
+                .cellDockLanguageEnvironment()
         }
     }
 }

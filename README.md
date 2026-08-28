@@ -1,10 +1,16 @@
 [English](README.md) · [简体中文](README.zh-CN.md)
 
+> **KEARS development branch:** the app now opens a hardware-independent mock
+> workbench with BeeSIM/DJI, China Unicom/EC20, and China Telecom/EC20 lines;
+> Phone, Messages, Recordings, Lines, and Settings pages; and simulated BeeSIM
+> Profile switching. See [the mock architecture](docs/KEARS_MOCK_ARCHITECTURE.md)
+> and [the derivative notice](docs/DERIVATIVE_NOTICE.md).
+
 <p align="center">
-  <img src="Resources/app_icon.png" width="128" height="128" alt="CellDock icon">
+  <img src="Resources/app_icon.png" width="128" height="128" alt="KEARS CellDock icon">
 </p>
 
-<h1 align="center">CellDock</h1>
+<h1 align="center">KEARS CellDock</h1>
 
 <p align="center">
   Use cellular network, SMS, and calls on your Mac.

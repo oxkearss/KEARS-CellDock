@@ -20,7 +20,9 @@ final class AppTerminationDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         AppAppearanceMode.storedPreference.apply()
-        updaterManager.start()
+        if !KearsDevelopmentMode.usesMockWorkbench {
+            updaterManager.start()
+        }
         didFinishLaunching = true
         menuBarPanelController?.start()
         showInitialCommunicationWindowIfNeeded()
@@ -45,6 +47,7 @@ final class AppTerminationDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func showInitialCommunicationWindowIfNeeded() {
+        guard !KearsDevelopmentMode.usesMockWorkbench else { return }
         guard !didShowInitialCommunicationWindow, let appState else { return }
         didShowInitialCommunicationWindow = true
         DispatchQueue.main.async {
